@@ -10,18 +10,18 @@
                 Save
             </x-forms.button>
             @if ($slackEnabled)
+                <x-forms.button canGate="update" :canResource="$settings" wire:click="toggleSlackEnabled">
+                    Disable Slack
+                </x-forms.button>
                 <x-forms.button canGate="sendTest" :canResource="$settings" class="normal-case dark:text-white btn btn-xs no-animation btn-primary"
                     wire:click="sendTestNotification">
                     Send Test Notification
                 </x-forms.button>
             @else
-                <x-forms.button canGate="sendTest" :canResource="$settings" disabled class="normal-case dark:text-white btn btn-xs no-animation btn-primary">
-                    Send Test Notification
+                <x-forms.button canGate="update" :canResource="$settings" isHighlighted wire:click="toggleSlackEnabled">
+                    Enable Slack
                 </x-forms.button>
             @endif
-        </div>
-        <div class="w-32">
-            <x-forms.checkbox canGate="update" :canResource="$settings" instantSave="instantSaveSlackEnabled" id="slackEnabled" label="Enabled" />
         </div>
         @can('update', $settings)
             <x-forms.input type="password"
