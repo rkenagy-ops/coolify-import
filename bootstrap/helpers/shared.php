@@ -546,6 +546,16 @@ function find_resource_destination_for_current_team(?string $uuid): StandaloneDo
     return $destination;
 }
 
+function find_destination_for_team(?string $uuid, int $teamId): StandaloneDocker|SwarmDocker|null
+{
+    if (blank($uuid)) {
+        return null;
+    }
+
+    return StandaloneDocker::ownedByCurrentTeamAPI($teamId)->where('uuid', $uuid)->first()
+        ?? SwarmDocker::ownedByCurrentTeamAPI($teamId)->where('uuid', $uuid)->first();
+}
+
 function showBoarding(): bool
 {
     if (isDev()) {
@@ -4722,6 +4732,23 @@ function downsampleLTTB(array $data, int $threshold): array
     $sampled[] = $data[$dataLength - 1]; // Always keep last point
 
     return $sampled;
+}
+
+/**
+ * Convert Sentinel container memory samples from bytes to megabytes.
+ *
+ * Sentinel stores container `used` memory in bytes. Application and database
+ * metric charts label the series as megabytes, so the values must be converted
+ * before they are sent to the frontend.
+ *
+ * @param  array<int, array{0: int|float, 1: int|float}>  $metrics
+ * @return array<int, array{0: int, 1: float}>
+ */
+function convertContainerMemoryBytesToMegabytes(array $metrics): array
+{
+    return array_map(static function (array $point): array {
+        return [(int) $point[0], round(((float) $point[1]) / 1024 / 1024, 2)];
+    }, $metrics);
 }
 
 /**

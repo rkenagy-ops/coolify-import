@@ -1180,6 +1180,27 @@ class Service extends BaseModel
                     }
                     $fields->put('Openclaw', $data->toArray());
                     break;
+                case $image->contains('coollabsio/jean-server'):
+                    $data = collect([]);
+                    $settings = [
+                        'Token' => ['key' => 'SERVICE_PASSWORD_64_JEAN', 'rules' => 'required', 'isPassword' => true, 'sortOrder' => 1, 'customHelper' => 'Token required to access Jean Server. Variable name: SERVICE_PASSWORD_64_JEAN'],
+                        'Allowed Origins' => ['key' => 'JEAN_ALLOWED_ORIGINS', 'rules' => 'nullable|string', 'sortOrder' => 2, 'customHelper' => 'Comma-separated additional browser origins. Same-origin access is always allowed. Variable name: JEAN_ALLOWED_ORIGINS'],
+                    ];
+
+                    foreach ($settings as $label => $setting) {
+                        $variable = $this->environment_variables()->where('key', $setting['key'])->first();
+                        if (! $variable) {
+                            continue;
+                        }
+
+                        $data->put($label, [
+                            ...$setting,
+                            'value' => data_get($variable, 'value'),
+                        ]);
+                    }
+
+                    $fields->put('', $data->toArray());
+                    break;
                 default:
                     $data = collect([]);
                     $admin_user = $this->environment_variables()->where('key', 'SERVICE_USER_ADMIN')->first();
@@ -1570,9 +1591,10 @@ class Service extends BaseModel
 
         $workdir = $this->workdir();
 
+        // Never `cd` into /data/coolify/... — non-root SSH cannot enter root-owned parents.
+        // Use absolute paths only (same pattern as StartService docker compose).
         instant_remote_process([
             "mkdir -p $workdir",
-            "cd $workdir",
         ], $this->server);
 
         $filename = new_public_id().'-docker-compose.yml';
@@ -1581,8 +1603,7 @@ class Service extends BaseModel
         instant_scp($path, "{$workdir}/docker-compose.yml", $this->server);
         Storage::disk('local')->delete("tmp/{$filename}");
 
-        $commands[] = "cd $workdir";
-        $commands[] = 'rm -f .env || true';
+        $commands[] = "rm -f {$workdir}/.env || true";
 
         $envs = collect([]);
 
@@ -1613,10 +1634,10 @@ class Service extends BaseModel
             $envs->push("{$env->key}={$env->real_value}");
         }
         if ($envs->count() === 0) {
-            $commands[] = 'touch .env';
+            $commands[] = "touch {$workdir}/.env";
         } else {
             $envs_base64 = base64_encode($envs->implode("\n"));
-            $commands[] = "echo '$envs_base64' | base64 -d | tee .env > /dev/null";
+            $commands[] = "echo '$envs_base64' | base64 -d | tee {$workdir}/.env > /dev/null";
         }
 
         instant_remote_process($commands, $this->server);

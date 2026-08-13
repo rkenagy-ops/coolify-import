@@ -398,6 +398,12 @@ html[data-theme="custom"] .animate-spin {
     color: var(--theme-bright-color) !important;
 }
 
+/* Opt out of the brand spinner when the surrounding surface is a selected/neutral control. */
+.dark .animate-spin.spinner-current,
+html[data-theme="custom"] .animate-spin.spinner-current {
+    color: inherit !important;
+}
+
 html[data-theme="custom"] #nprogress .bar {
     background: var(--theme-bright-color) !important;
 }
@@ -725,6 +731,86 @@ html:not(.dark) .application-console-shell[data-console-theme="system"] .termina
     background: rgb(0 0 0 / 0.18);
     border-color: rgb(255 255 255 / 0.1);
     backdrop-filter: blur(16px);
+}
+
+/* Pre-session target list: a normal page card, not the themed console canvas. */
+.terminal-target-card .application-settings-section-body {
+    overflow: hidden;
+}
+
+/* The header inset is tuned for 32px buttons. A full-width filter needs the
+   same gutter on both sides once the actions row wraps below the title.
+   Matches the base header selector's specificity so the shorthand cannot win. */
+@media (max-width: 640px) {
+    .application-settings-section.terminal-target-card > :is(header, .application-settings-section-header) {
+        padding-right: 1rem;
+    }
+}
+
+.terminal-target-card-list {
+    max-height: min(70vh, 34rem);
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--coollabs-fill) transparent;
+}
+
+.terminal-target-card-list::-webkit-scrollbar {
+    width: 8px;
+}
+
+.terminal-target-card-list::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.terminal-target-card-list::-webkit-scrollbar-thumb {
+    border: 2px solid transparent;
+    border-radius: 9999px;
+    background-color: var(--coollabs-fill);
+    background-clip: padding-box;
+}
+
+/* Group headers stay readable while scrolling long container lists. */
+.terminal-target-group-label {
+    display: flex;
+    position: sticky;
+    z-index: 1;
+    top: 0;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.5rem 0.5rem 0.375rem;
+    background: var(--coollabs-base);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    color: var(--coollabs-subtle);
+}
+
+.terminal-target-group-count {
+    border-radius: 9999px;
+    background: var(--coollabs-fill);
+    padding: 0 0.375rem;
+    font-size: 0.625rem;
+    line-height: 1rem;
+    font-variant-numeric: tabular-nums;
+}
+
+/* The server column only earns its space once the row is wide enough. */
+.terminal-target-item-server {
+    display: none;
+    max-width: 14rem;
+    flex-shrink: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.6875rem;
+    line-height: 1rem;
+    color: var(--coollabs-subtle);
+}
+
+@media (min-width: 640px) {
+    .terminal-target-item-server {
+        display: block;
+    }
 }
 
 .terminal-session-panel {
@@ -1107,7 +1193,7 @@ html[data-theme="custom"] textarea:disabled {
     width: 100%;
     padding: 2rem 1rem;
     background:
-        radial-gradient(circle at 50% 0%, color-mix(in oklab, var(--color-accent) 9%, transparent), transparent 34rem),
+        radial-gradient(circle at 50% 0%, color-mix(in oklab, var(--color-coollabs) 9%, transparent), transparent 34rem),
         var(--coollabs-canvas);
     color: #171717;
 }
@@ -1630,6 +1716,58 @@ html[data-theme="custom"] textarea:disabled {
     overflow: visible;
 }
 
+.resource-heading-overflow {
+    display: inline-flex;
+    align-items: center;
+}
+
+.resource-heading-overflow-items {
+    display: flex;
+    align-items: center;
+    gap: 0.125rem;
+}
+
+.resource-heading-overflow-items.is-measuring {
+    display: flex !important;
+    visibility: hidden !important;
+    position: absolute !important;
+    inset: auto auto 0 0 !important;
+    flex-direction: row !important;
+    width: max-content !important;
+    height: auto !important;
+    max-width: none !important;
+    max-height: none !important;
+    overflow: visible !important;
+    pointer-events: none !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+.resource-heading-overflow-separator {
+    width: 1px;
+    align-self: stretch;
+    margin: 0.25rem 0.25rem;
+    background: color-mix(in srgb, var(--coollabs-line) 80%, transparent);
+}
+
+.resource-heading-overflow.is-collapsed .resource-heading-overflow-separator {
+    width: auto;
+    height: 1px;
+    align-self: auto;
+    margin: 0.25rem 0.375rem;
+}
+
+.resource-heading-overflow.is-collapsed .resource-heading-overflow-items > .button,
+.resource-heading-overflow.is-collapsed .resource-heading-overflow-items > a.button {
+    width: 100%;
+    justify-content: flex-start;
+    height: auto;
+    min-height: 2rem;
+    padding: 0.375rem 0.625rem;
+}
+
 /* Heading action group: buttons + dropdown triggers styled like the tabs */
 .application-heading-actions .button,
 .application-heading-actions .app-tab,
@@ -1669,6 +1807,13 @@ html[data-theme="custom"] textarea:disabled {
 .dark .application-heading-actions .relative > button[x-ref='trigger']:hover {
     background: rgba(255, 255, 255, 0.06);
     color: var(--color-fg);
+}
+
+.application-heading-actions .button-highlighted,
+.dark .application-heading-actions .button-highlighted,
+.application-heading-actions .button-highlighted:hover:not(:disabled),
+.dark .application-heading-actions .button-highlighted:hover:not(:disabled) {
+    @apply button-highlighted;
 }
 
 /*
@@ -2024,6 +2169,31 @@ input[type="search"]::-webkit-search-results-decoration {
 
 .env-table-grid.env-table-grid-no-type {
     grid-template-columns: minmax(14rem, 2.5fr) 4.8rem 4rem 4.5rem 4.8rem 4.2rem 3rem;
+}
+
+@media (max-width: 768px) {
+    .environment-table-scroll .env-table-grid {
+        min-width: 0;
+    }
+
+    .data-table-header.env-table-grid {
+        display: none;
+    }
+
+    .data-table-row.env-table-grid {
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 0.75rem;
+        padding: 0.75rem 1rem;
+    }
+
+    .data-table-row.env-table-grid > :not(:first-child):not(:last-child) {
+        display: none;
+    }
+
+    .data-table-row.env-table-grid > :last-child {
+        display: block;
+        justify-self: end;
+    }
 }
 
 /* Shared variables only store value shape (multiline), not per-resource flags. */
@@ -3039,6 +3209,10 @@ html[data-theme="custom"] .logs-viewer-timestamp {
     padding-block: 0.125rem;
 }
 
+.logs-viewer-line.hidden {
+    display: none;
+}
+
 .logs-viewer-timestamp {
     flex-shrink: 0;
     font-size: 0.625rem;
@@ -3525,6 +3699,10 @@ html[data-theme="custom"] .logs-viewer-timestamp {
     column-gap: 1rem;
 }
 
+.environment-resource-grid .mobile-resource-domain {
+    display: none;
+}
+
 .projects-table-grid {
     display: grid;
     grid-template-columns:
@@ -3572,7 +3750,7 @@ html[data-theme="custom"] .logs-viewer-timestamp {
         column-gap: 0.75rem;
     }
 
-    .environments-table-grid > :nth-child(2) {
+    .environments-table-grid .environment-resource-count {
         display: none;
     }
 }
@@ -3638,9 +3816,13 @@ html[data-theme="custom"] .logs-viewer-timestamp {
         column-gap: 0.75rem;
     }
 
-    .environment-resource-grid > :nth-child(2),
-    .environment-resource-grid > :nth-child(5) {
+    .environment-resource-grid .resource-type,
+    .environment-resource-grid .resource-server {
         display: none;
+    }
+
+    .environment-resource-grid .mobile-resource-domain {
+        display: block;
     }
 }
 
